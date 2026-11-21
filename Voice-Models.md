@@ -52,13 +52,17 @@ use this helper.
 
 ## Architecture and Feature Width
 
-`VoiceModelInfo::architecture()` uses the `version` label when available or
-infers from `enc_p.emb_phone.weight`:
+`VoiceModelInfo::architecture()` prefers a recognized `version` label and
+otherwise uses the phone width from `enc_p.emb_phone.weight`. The known widths
+are:
 
 | Architecture | Phone feature width |
 | --- | ---: |
 | v1 | 256 |
 | v2 | 768 |
+
+`validate()` reports a warning when a recognized version label disagrees with
+the phone width.
 
 Use `validate_index_dimension(dimension)` to ensure the FAISS index width
 matches the checkpoint's detected phone-feature width:

@@ -20,8 +20,9 @@ fn index_info() -> Result<()> {
 ```
 
 Opening reads the header, quantizer centroids, list metadata, and offsets.
-Vector data remains in the source until a search, reconstruction, or `load()`
-requires it. Lazy reads require a `Read + Seek` source.
+Vector data remains in the source until a search reads the selected lists or
+`load()` reads all lists. Vector reconstruction is available on the loaded
+index. Lazy reads require a `Read + Seek` source.
 
 ## Search Lazily
 
@@ -74,8 +75,10 @@ workspace capacity.
 exist. `reconstruct_into` writes the vector into a caller-provided output
 buffer.
 
-`search_and_blend` is available only for L2 indexes. It weights retrieved
-vectors by inverse squared distance and blends them with the query:
+`search_and_blend` is available only for L2 indexes. If `d` is the squared L2
+distance returned by the search, each neighbor's normalized weight is
+proportional to `1 / max(d, 1e-12)^2`. The weighted vectors are blended with
+the query:
 
 ```text
 output = retrieved * rate + query * (1 - rate)
